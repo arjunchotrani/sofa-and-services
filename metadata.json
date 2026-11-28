@@ -1,0 +1,6 @@
+{
+  "name": "Amardeep Cleaning & Service",
+  "description": "Specialist sofa cleaning, cushion care, foam replacement, and on-site sofa repairs with live slot booking and direct pay-to-specialist settlement.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
