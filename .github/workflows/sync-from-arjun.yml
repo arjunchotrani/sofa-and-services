@@ -1,0 +1,46 @@
+# Keeps abhay04-09/sofa-and-services up to date with Arjun's repo.
+# Every 30 minutes (and on demand from the Actions tab) it pulls new commits
+# from arjunchotrani/sofa-and-services main into this repo's main and pushes,
+# which in turn triggers the Vercel deployment.
+# It only runs in abhay04-09's repo; in Arjun's repo the job is skipped.
+name: Sync from Arjun's repo
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-from-arjun
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'abhay04-09/sofa-and-services'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Merge Arjun's main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/arjunchotrani/sofa-and-services.git
+          git fetch upstream main
+
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Already up to date with Arjun's repo."
+            exit 0
+          fi
+
+          # Fast-forward when possible; otherwise merge. A conflict fails the job
+          # (you'll get an email) — then run `npm run sync` locally and resolve it.
+          git merge --no-edit upstream/main
+          git push origin HEAD:main
+          echo "Synced: $(git log --oneline -1)"
