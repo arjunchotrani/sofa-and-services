@@ -18,7 +18,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm test",
-    "sync": "git pull --no-rebase origin main && git push origin main",
+    "audit:deps": "npm audit --omit=dev --audit-level=high",
+    "arjun:changes": "git fetch origin && git log --no-merges --format=\"%h  %s  (%an, %ar)\" main..origin/main && git diff --stat main...origin/main",
+    "sync": "git pull --ff-only mine main && git push origin main",
     "clean": "node -e \"for (const d of ['dist','dist-server']) require('fs').rmSync(d,{recursive:true,force:true})\""
   },
   "dependencies": {

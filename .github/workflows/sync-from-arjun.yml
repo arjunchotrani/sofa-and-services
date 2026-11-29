@@ -1,9 +1,11 @@
-# Keeps abhay04-09/sofa-and-services up to date with Arjun's repo.
-# Every 30 minutes (and on demand from the Actions tab) it pulls new commits
-# from arjunchotrani/sofa-and-services main into this repo's main and pushes,
-# which in turn triggers the Vercel deployment.
-# It only runs in abhay04-09's repo; in Arjun's repo the job is skipped.
-name: Sync from Arjun's repo
+# Brings Arjun's work into abhay04-09/sofa-and-services FOR REVIEW.
+# Every 30 minutes (or on demand from the Actions tab) it checks
+# arjunchotrani/sofa-and-services for new commits and, if there are any,
+# opens / updates a pull request "Updates from Arjun" in this repo with the
+# list of commits and changed files, then runs the CI checks on it.
+# Nothing reaches main (or the live site) until Abhay reviews and merges it.
+# Runs only in abhay04-09's repo; skipped in Arjun's.
+name: Sync from Arjun's repo (review PR)
 
 on:
   schedule:
@@ -12,6 +14,8 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: sync-from-arjun
@@ -21,26 +25,69 @@ jobs:
   sync:
     if: github.repository == 'abhay04-09/sofa-and-services'
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: sync/arjun
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
 
-      - name: Merge Arjun's main
+      - name: Check Arjun's repo for new commits
+        id: diff
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git remote add upstream https://github.com/arjunchotrani/sofa-and-services.git
-          git fetch upstream main
-
-          if git merge-base --is-ancestor upstream/main HEAD; then
-            echo "Already up to date with Arjun's repo."
-            exit 0
+          git remote add arjun https://github.com/arjunchotrani/sofa-and-services.git
+          git fetch arjun main
+          if git merge-base --is-ancestor arjun/main HEAD; then
+            echo "No new commits from Arjun."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
           fi
 
-          # Fast-forward when possible; otherwise merge. A conflict fails the job
-          # (you'll get an email) — then run `npm run sync` locally and resolve it.
-          git merge --no-edit upstream/main
-          git push origin HEAD:main
-          echo "Synced: $(git log --oneline -1)"
+      - name: Open or update the review pull request
+        if: steps.diff.outputs.new == 'true'
+        run: |
+          # Mirror Arjun's main onto the review branch
+          git push --force origin arjun/main:refs/heads/$BRANCH
+
+          COUNT=$(git rev-list --count --no-merges HEAD..arjun/main)
+          {
+            echo "## Updates from Arjun — please review before merging"
+            echo
+            echo "This PR brings **$COUNT new commit(s)** from \`arjunchotrani/sofa-and-services\` into this repo."
+            echo "Merging it deploys the changes to the live site."
+            echo
+            echo "### Commits"
+            git log --no-merges --format='- `%h` %s — %an, %ad' --date=format:'%d %b %Y %H:%M' HEAD..arjun/main
+            echo
+            echo "### Files changed"
+            echo '```'
+            git diff --stat HEAD...arjun/main | tail -n 40
+            echo '```'
+            echo
+            echo "### Review checklist"
+            echo "- [ ] **CI checks are green** (type-check, lint, tests, build, security audit, secret scan)"
+            echo "- [ ] Read every changed file in the *Files changed* tab — nothing unexpected"
+            echo "- [ ] No passwords, API keys, or customer data added"
+            echo "- [ ] Prices / business details / contact info changes are intended"
+            echo "- [ ] Tested on the Vercel **preview** link (mobile) if the UI changed"
+            echo
+            echo "_Updated automatically: $(date -u '+%d %b %Y %H:%M UTC')_"
+          } > pr-body.md
+
+          EXISTING=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')
+          if [ -n "$EXISTING" ]; then
+            gh pr edit "$EXISTING" --body-file pr-body.md --title "Updates from Arjun ($COUNT commits)"
+            echo "Updated PR #$EXISTING"
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title "Updates from Arjun ($COUNT commits)" \
+              --body-file pr-body.md \
+              --assignee "${{ github.repository_owner }}"
+          fi
+
+          # PRs opened by the workflow token don't trigger CI on their own,
+          # so start the checks explicitly on the review branch.
+          gh workflow run ci.yml --ref "$BRANCH"

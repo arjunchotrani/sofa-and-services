@@ -63,17 +63,12 @@ Cashfree and confirm payments via their webhooks.
 
 All times are **IST**. Same-day slots close 1 hour before the arrival window.
 
-## Two repos: Arjun's and Abhay's
+## Team workflow & audit
 
-The live site deploys from **abhay04-09/sofa-and-services**; Arjun's repo
-(**arjunchotrani/sofa-and-services**) is kept in step with it.
-
-- **Push:** on Abhay's machine `origin` pushes to *both* repos, so a normal `git push` updates both.
-- **Arjun's changes → Abhay's repo:** the [sync workflow](.github/workflows/sync-from-arjun.yml)
-  merges Arjun's `main` into Abhay's `main` every 30 minutes (or run it from the *Actions* tab).
-  Locally, `npm run sync` pulls Arjun's latest and pushes it to both repos.
-- If the sync job fails, both sides changed the same lines — run `npm run sync`, fix the
-  conflict, commit, and `git push`.
+The live site deploys from **abhay04-09/sofa-and-services**. Arjun's work arrives there as a
+review pull request and only goes live once Abhay approves it; every change passes automated
+checks (tests, build, security audit, secret scan). Full process and one-time GitHub settings:
+**[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ## Deploying to Vercel
 

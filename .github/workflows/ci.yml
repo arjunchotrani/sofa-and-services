@@ -1,0 +1,66 @@
+# Quality & security gate. Runs on every push to main, every pull request,
+# weekly (to catch newly published vulnerabilities), and on demand.
+# The "checks" job is the one to mark as *required* in branch protection.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 3 * * 1' # Mondays 09:00 IST
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install (exact versions from package-lock.json)
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Production build (same as Vercel)
+        run: npm run vercel-build
+
+      - name: Security audit — production dependencies (fails on high/critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Security audit — all dependencies (report only)
+        run: npm audit || true
+
+  secrets:
+    name: secret-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan for leaked passwords / API keys
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
