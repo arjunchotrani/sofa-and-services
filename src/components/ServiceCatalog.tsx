@@ -1,7 +1,18 @@
 import { Check, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { formatINR, SERVICE_CATEGORIES, SERVICES_CATALOG } from '../data/catalog';
-import { ServiceCategory, ServiceItem } from '../types/booking';
+import { SERVICE_IMAGES } from '../data/images';
+import type { ServiceCategory, ServiceItem } from '../types/booking';
+import { Modal } from './Modal';
+import { AnimatePresence, cta, EASE_OUT, fadeUp, inView, motion, Reveal, SegmentedTabs, tap } from './motion';
+
+/** Card reveal: staggered by column, lifts on hover, fades out when filtered away. */
+const cardVariants = {
+  hidden: { opacity: 0, y: 28 },
+  show: (i: number) => ({ opacity: 1, y: 0, boxShadow: '0 0px 0px 0px rgba(28,26,23,0)', transition: { duration: 0.6, ease: EASE_OUT, delay: (i % 3) * 0.1 } }),
+  hover: { y: -6, boxShadow: '0 18px 40px -24px rgba(28,26,23,0.45)', transition: { type: 'spring' as const, stiffness: 320, damping: 24 } },
+  exit: { opacity: 0, scale: 0.96, transition: { duration: 0.2 } },
+};
 
 interface ServiceCatalogProps {
   selectedServiceIds: string[];
@@ -30,13 +41,13 @@ function ArchitecturalBlueprintVisual({ code, name }: { code: string; name: stri
 
       <div className="relative z-10 flex items-center justify-between text-xs font-mono text-[#C69C63]">
         <span>{code}</span>
-        <span>COMMERCIAL ELEVATION</span>
+        <span>SOFA CARE</span>
       </div>
 
       <div className="relative z-10">
         <p className="font-serif text-2xl font-medium text-[#F8F7F4]">{name}</p>
         <p className="mt-1 text-xs text-[#D6D0C6]">
-          After-hours crews for studios, showrooms &amp; corporate lounges
+          On-site sofa, cushion &amp; upholstery care
         </p>
       </div>
     </div>
@@ -62,64 +73,63 @@ export function ServiceCatalog({
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Section Header + Filter Tabs */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-xl">
+          <Reveal className="max-w-xl">
             <p className="text-xs font-medium text-[#9A6B2F]">Sofa, Cushion &amp; Repair Collections</p>
             <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-[#1C1A17] sm:text-4xl">
               Dedicated care for sofas, cushions, foam, and frames.
             </h2>
-          </div>
+          </Reveal>
 
-          {/* Interactive segmented filter bar */}
-          <div
-            role="tablist"
-            aria-label="Filter cleaning services"
-            className="flex flex-wrap items-center gap-1 rounded-sm bg-[#EFECE6] p-1"
-          >
-            {SERVICE_CATEGORIES.map((category) => {
-              const isActive = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  role="tab"
-                  type="button"
-                  aria-selected={isActive}
-                  onClick={() => setActiveCategory(category)}
-                  className={`rounded-sm px-3.5 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
-                    isActive
-                      ? 'bg-[#FFFFFF] text-[#1C1A17] shadow-xs'
-                      : 'text-[#5C564E] hover:text-[#1C1A17]'
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
+          <Reveal delay={0.1}>
+            <SegmentedTabs
+              items={SERVICE_CATEGORIES.map((c) => ({ id: c, label: c }))}
+              value={activeCategory}
+              onChange={setActiveCategory}
+              layoutId="catalog-filter"
+              ariaLabel="Filter cleaning services"
+              className="flex-wrap"
+            />
+          </Reveal>
         </div>
 
         {/* Uniform 3-column architectural catalog grid */}
-        <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {visibleServices.map((service) => {
+        <motion.div layout className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+          {visibleServices.map((service, index) => {
             const isSelected = selectedServiceIds.includes(service.id);
-            const showImage = Boolean(service.image && !failedImages[service.id]);
+            const imageSrc = SERVICE_IMAGES[service.id];
+            const showImage = Boolean(imageSrc && !failedImages[service.id]);
 
             return (
-              <article
+              <motion.article
                 key={service.id}
-                className="group flex flex-col justify-between border border-[#E5E0D8] bg-[#FFFFFF] transition-transform duration-200 hover:-translate-y-0.5"
+                layout
+                custom={index}
+                variants={cardVariants}
+                initial="hidden"
+                whileInView="show"
+                viewport={inView}
+                whileHover="hover"
+                exit="exit"
+                className="flex flex-col justify-between border border-[#E5E0D8] bg-[#FFFFFF]"
               >
                 <div>
                   {/* 4:3 Uniform Media Slot */}
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFECE6]">
                     {showImage ? (
-                      <img
-                        src={service.image}
+                      <motion.img
+                        src={imageSrc}
+                        variants={{ show: { scale: 1 }, hover: { scale: 1.05 } }}
+                        transition={{ duration: 0.6, ease: EASE_OUT }}
+                        loading="lazy"
+                        decoding="async"
+                        width={900}
+                        height={672}
                         alt={service.imageAlt}
-                        referrerPolicy="no-referrer"
                         onError={() =>
                           setFailedImages((prev) => ({ ...prev, [service.id]: true }))
                         }
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                        className="h-full w-full object-cover"
                       />
                     ) : (
                       <ArchitecturalBlueprintVisual code={service.code} name={service.name} />
@@ -157,22 +167,25 @@ export function ServiceCatalog({
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <button
+                      <motion.button
                         type="button"
                         onClick={() => setDetailService(service)}
-                        className="text-xs font-medium text-[#5C564E] underline underline-offset-4 whitespace-nowrap shrink-0 transition-colors hover:text-[#1C1A17]"
+                        {...tap({ color: '#1C1A17' })}
+                        className="shrink-0 text-xs font-medium whitespace-nowrap text-[#5C564E] underline underline-offset-4"
                       >
                         View Scope
-                      </button>
+                      </motion.button>
 
-                      <button
+                      <motion.button
                         type="button"
                         onClick={() => onSelectServiceForBooking(service.id)}
-                        className={`inline-flex items-center gap-1.5 rounded-sm px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                        {...cta(
                           isSelected
-                            ? 'bg-[#9A6B2F] text-white hover:bg-[#7D5422]'
-                            : 'bg-[#1C1A17] text-[#F8F7F4] hover:bg-[#9A6B2F]'
-                        }`}
+                            ? { backgroundColor: '#9A6B2F', color: '#FFFFFF' }
+                            : { backgroundColor: '#1C1A17', color: '#F8F7F4' },
+                          { backgroundColor: isSelected ? '#7D5422' : '#9A6B2F' }
+                        )}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-sm px-3.5 py-2 text-xs font-semibold whitespace-nowrap"
                       >
                         {isSelected ? (
                           <>
@@ -185,29 +198,21 @@ export function ServiceCatalog({
                             <span>Book Slot</span>
                           </>
                         )}
-                      </button>
+                      </motion.button>
                     </div>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
-        </div>
+          </AnimatePresence>
+        </motion.div>
       </div>
 
       {/* Service Scope Detail Modal */}
+      <AnimatePresence>
       {detailService && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="scope-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
-          onClick={() => setDetailService(null)}
-        >
-          <div
-            className="max-h-[90vh] w-full max-w-xl overflow-y-auto border border-[#E5E0D8] bg-[#FFFFFF] p-6 sm:p-8"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <Modal key="scope" onClose={() => setDetailService(null)} labelledBy="scope-modal-title" className="max-w-xl">
             <div className="flex items-start justify-between gap-4 border-b border-[#E5E0D8] pb-5">
               <div>
                 <p className="text-xs text-[#5C564E]">
@@ -223,14 +228,15 @@ export function ServiceCatalog({
                 </h3>
               </div>
 
-              <button
+              <motion.button
                 type="button"
                 onClick={() => setDetailService(null)}
                 aria-label="Close service scope details"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-[#E5E0D8] text-[#5C564E] transition-colors hover:text-[#1C1A17]"
+                {...tap({ color: '#1C1A17', borderColor: '#1C1A17' })}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-[#E5E0D8] text-[#5C564E]"
               >
                 <X className="h-4 w-4" />
-              </button>
+              </motion.button>
             </div>
 
             <p className="mt-5 text-sm leading-relaxed text-[#5C564E]">
@@ -246,16 +252,21 @@ export function ServiceCatalog({
 
             <div className="mt-6">
               <p className="text-xs font-semibold text-[#1C1A17]">Included Treatment &amp; Repair Checklist</p>
-              <ol className="mt-3 space-y-2.5 text-sm text-[#5C564E]">
+              <motion.ol
+                className="mt-3 space-y-2.5 text-sm text-[#5C564E]"
+                initial="hidden"
+                animate="show"
+                variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.15 } } }}
+              >
                 {detailService.includedSteps.map((step, i) => (
-                  <li key={step} className="flex items-start gap-3">
+                  <motion.li key={step} variants={fadeUp} className="flex items-start gap-3">
                     <span className="font-mono text-xs text-[#9A6B2F] pt-0.5 tabular-nums">
                       0{i + 1}.
                     </span>
                     <span>{step}</span>
-                  </li>
+                  </motion.li>
                 ))}
-              </ol>
+              </motion.ol>
             </div>
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5E0D8] pt-5">
@@ -269,32 +280,34 @@ export function ServiceCatalog({
               </div>
 
               <div className="flex items-center gap-3">
-                <button
+                <motion.button
                   type="button"
                   onClick={() => {
                     onToggleServiceInBooking(detailService.id);
                   }}
-                  className="rounded-sm border border-[#E5E0D8] px-4 py-2.5 text-xs font-semibold text-[#1C1A17] whitespace-nowrap shrink-0 transition-colors hover:border-[#1C1A17]"
+                  {...cta({ borderColor: '#E5E0D8' }, { borderColor: '#1C1A17' })}
+                  className="shrink-0 rounded-sm border border-[#E5E0D8] px-4 py-2.5 text-xs font-semibold whitespace-nowrap text-[#1C1A17]"
                 >
                   {selectedServiceIds.includes(detailService.id)
                     ? 'Remove from Slot'
                     : 'Add to Slot'}
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="button"
                   onClick={() => {
                     onSelectServiceForBooking(detailService.id);
                     setDetailService(null);
                   }}
-                  className="rounded-sm bg-[#9A6B2F] px-5 py-2.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#7D5422]"
+                  {...cta({ backgroundColor: '#9A6B2F' }, { backgroundColor: '#7D5422' })}
+                  className="shrink-0 rounded-sm bg-[#9A6B2F] px-5 py-2.5 text-xs font-semibold whitespace-nowrap text-white"
                 >
                   Proceed to Slot Booking
-                </button>
+                </motion.button>
               </div>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
+      </AnimatePresence>
     </section>
   );
 }

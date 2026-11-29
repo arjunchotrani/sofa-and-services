@@ -7,9 +7,6 @@ import {
   TimeSlotOption,
 } from '../types/booking';
 
-export const HERO_IMAGE_PATH =
-  '/src/assets/images/hero_sofa_atelier_1795891331769.jpg';
-
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
   'All',
   'Sofa Cleaning',
@@ -31,7 +28,6 @@ export const SERVICES_CATALOG: ServiceItem[] = [
     basePrice: 799,
     durationLabel: '75–90 mins',
     crewSize: '2 Specialists',
-    image: '/src/assets/images/service_sofa_deep_clean_1795891331518.jpg',
     imageAlt: 'Freshly deep-cleaned cream woven linen three-seater designer sofa',
     surfaceNotes: 'Safe for delicate bouclé, Belgian linen, velvet, and suede; dries in 2–3 hours.',
     includedSteps: [
@@ -53,7 +49,6 @@ export const SERVICES_CATALOG: ServiceItem[] = [
     basePrice: 499,
     durationLabel: '45–60 mins',
     crewSize: '1–2 Specialists',
-    image: '/src/assets/images/service_cushion_cleaning_1795891329969.jpg',
     imageAlt: 'Freshly steamed linen seat cushions, velvet throw pillows, and bolsters on stone bench',
     surfaceNotes: 'Preserves delicate piping, concealed zippers, feather-down fills, and velvet pile.',
     includedSteps: [
@@ -75,7 +70,6 @@ export const SERVICES_CATALOG: ServiceItem[] = [
     basePrice: 1299,
     durationLabel: '2–3 hrs',
     crewSize: '2 Craftsmen',
-    image: '/src/assets/images/service_sofa_repair_foam_1795891333923.jpg',
     imageAlt: 'High-density foam core, solid teak sofa joinery, brass tools, and upholstery swatches',
     surfaceNotes: 'Zero mess on-site drop-cloth setup; includes 1-year structural workmanship warranty.',
     includedSteps: [
@@ -97,7 +91,6 @@ export const SERVICES_CATALOG: ServiceItem[] = [
     basePrice: 2499,
     durationLabel: 'On-Site / 48 hrs',
     crewSize: '2 Craftsmen',
-    image: '/src/assets/images/service_upholstery_care_1795885967086.jpg',
     imageAlt: 'Tailored cream upholstered designer sofa freshly restored with crisp cushion loft',
     surfaceNotes: 'Bring 60+ curated linen, bouclé, suede, and velvet swatch books to your slot.',
     includedSteps: [
@@ -119,7 +112,6 @@ export const SERVICES_CATALOG: ServiceItem[] = [
     basePrice: 1499,
     durationLabel: '90–120 mins',
     crewSize: '2 Specialists',
-    image: '/src/assets/images/service_leather_recliner_1795891331657.jpg',
     imageAlt: 'Conditioned cognac leather sofa and matching leather recliner armchair in sunlit lounge',
     surfaceNotes: 'Zero silicone glare; leaves a supple matte finish that prevents leather cracking.',
     includedSteps: [
@@ -141,7 +133,6 @@ export const SERVICES_CATALOG: ServiceItem[] = [
     basePrice: 899,
     durationLabel: '60–90 mins',
     crewSize: '2 Specialists',
-    image: '/src/assets/images/service_carpet_curtain_steam_1795891335385.jpg',
     imageAlt: 'Freshly steam-cleaned wool rug, upholstered dining chairs, and sheer linen curtains',
     surfaceNotes: 'On-site hanging curtain steaming requires no un-hooking or rod removal.',
     includedSteps: [
@@ -188,6 +179,8 @@ export const SERVICE_ADDONS: ServiceAddOn[] = [
   },
 ];
 
+// TODO(client): confirm real names, roles, employee codes and experience.
+// Unverified ratings, job counts and personal UPI IDs were removed.
 export const CLEANING_SPECIALISTS: CleaningSpecialist[] = [
   {
     id: 'pro-rajesh',
@@ -195,11 +188,9 @@ export const CLEANING_SPECIALISTS: CleaningSpecialist[] = [
     role: 'Senior Sofa Extraction Lead',
     employeeCode: 'ACS-PRO-104',
     experienceYears: 8,
-    completedJobs: 642,
-    rating: '4.9',
-    upiId: 'rajesh.amardeep@okaxis',
     specialty: 'Fabric, Linen & Velvet Sofas',
     initials: 'RV',
+    serviceIds: ['sofa-deep-shampoo', 'carpet-chair-curtain-steam'],
   },
   {
     id: 'pro-vikram',
@@ -207,11 +198,9 @@ export const CLEANING_SPECIALISTS: CleaningSpecialist[] = [
     role: 'Master Sofa Repair & Frame Lead',
     employeeCode: 'ACS-PRO-118',
     experienceYears: 9,
-    completedJobs: 518,
-    rating: '4.9',
-    upiId: 'vikram.amardeep@okhdfcbank',
     specialty: 'Frames, Springs & Sagging Fix',
     initials: 'VS',
+    serviceIds: ['sofa-frame-spring-repair', 'sofa-foam-reupholstery'],
   },
   {
     id: 'pro-amit',
@@ -219,11 +208,9 @@ export const CLEANING_SPECIALISTS: CleaningSpecialist[] = [
     role: 'Cushion & Foam Restoration Lead',
     employeeCode: 'ACS-PRO-127',
     experienceYears: 7,
-    completedJobs: 534,
-    rating: '4.8',
-    upiId: 'amit.amardeep@okicici',
     specialty: 'Cushion Cleaning & HR Foam',
     initials: 'AP',
+    serviceIds: ['cushion-pillow-cleaning', 'sofa-foam-reupholstery', 'sofa-deep-shampoo'],
   },
   {
     id: 'pro-suresh',
@@ -231,22 +218,21 @@ export const CLEANING_SPECIALISTS: CleaningSpecialist[] = [
     role: 'Leather & Recliner Technician',
     employeeCode: 'ACS-PRO-141',
     experienceYears: 6,
-    completedJobs: 396,
-    rating: '4.9',
-    upiId: 'suresh.amardeep@oksbi',
     specialty: 'Italian Leather & Recliners',
     initials: 'SJ',
+    serviceIds: ['leather-recliner-care'],
   },
 ];
 
 export const TIME_SLOTS: TimeSlotOption[] = [
-  { id: 'slot-0800', timeLabel: '08:00 AM', windowLabel: '08:00 – 08:45 AM Arrival', baseCapacity: 3 },
-  { id: 'slot-1030', timeLabel: '10:30 AM', windowLabel: '10:30 – 11:15 AM Arrival', baseCapacity: 3 },
-  { id: 'slot-1330', timeLabel: '01:30 PM', windowLabel: '01:30 – 02:15 PM Arrival', baseCapacity: 2 },
-  { id: 'slot-1600', timeLabel: '04:00 PM', windowLabel: '04:00 – 04:45 PM Arrival', baseCapacity: 2 },
-  { id: 'slot-1800', timeLabel: '06:00 PM', windowLabel: '06:00 – 06:45 PM Arrival', baseCapacity: 2 },
+  { id: 'slot-0800', timeLabel: '08:00 AM', windowLabel: '08:00 – 08:45 AM Arrival', startMinutes: 8 * 60, baseCapacity: 3 },
+  { id: 'slot-1030', timeLabel: '10:30 AM', windowLabel: '10:30 – 11:15 AM Arrival', startMinutes: 10 * 60 + 30, baseCapacity: 3 },
+  { id: 'slot-1330', timeLabel: '01:30 PM', windowLabel: '01:30 – 02:15 PM Arrival', startMinutes: 13 * 60 + 30, baseCapacity: 2 },
+  { id: 'slot-1600', timeLabel: '04:00 PM', windowLabel: '04:00 – 04:45 PM Arrival', startMinutes: 16 * 60, baseCapacity: 2 },
+  { id: 'slot-1800', timeLabel: '06:00 PM', windowLabel: '06:00 – 06:45 PM Arrival', startMinutes: 18 * 60, baseCapacity: 2 },
 ];
 
+// TODO(client): confirm the warranty / guarantee promises in item 04 are real policy.
 export const CRAFTSMANSHIP_PRINCIPLES = [
   {
     index: '01.',
@@ -256,9 +242,9 @@ export const CRAFTSMANSHIP_PRINCIPLES = [
   },
   {
     index: '02.',
-    title: 'Inspect First, Pay Your Specialist Directly',
+    title: 'Inspect First, Pay After the Job',
     detail:
-      'Lock your cleaning or repair slot with ₹0 advance. Test the seat bounce, inspect every cushion seam, and pay your assigned Amardeep specialist directly via Cash or UPI.',
+      'Lock your cleaning or repair slot with ₹0 advance. Test the seat bounce, inspect every cushion seam, and only then pay — cash to your specialist or UPI to Amardeep.',
   },
   {
     index: '03.',
@@ -274,6 +260,8 @@ export const CRAFTSMANSHIP_PRINCIPLES = [
   },
 ];
 
+// TODO(client): SAMPLE testimonials. Hidden unless VITE_SHOW_TESTIMONIALS=true.
+// Replace with real, consented customer reviews before enabling.
 export const CLIENT_TESTIMONIALS = [
   {
     quote:
@@ -290,50 +278,6 @@ export const CLIENT_TESTIMONIALS = [
     metric: 'Completed in 1 hr 50 mins',
   },
 ];
-
-export function getUpcomingDates(count = 10): Array<{
-  iso: string;
-  weekday: string;
-  dayNum: string;
-  monthShort: string;
-  fullLabel: string;
-  isToday: boolean;
-}> {
-  const days: Array<{
-    iso: string;
-    weekday: string;
-    dayNum: string;
-    monthShort: string;
-    fullLabel: string;
-    isToday: boolean;
-  }> = [];
-  const base = new Date();
-  for (let i = 0; i < count; i++) {
-    const d = new Date(base);
-    d.setDate(base.getDate() + i);
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    const iso = `${yyyy}-${mm}-${dd}`;
-    const weekday = d.toLocaleDateString('en-IN', { weekday: 'short' });
-    const monthShort = d.toLocaleDateString('en-IN', { month: 'short' });
-    const fullLabel = d.toLocaleDateString('en-IN', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-    days.push({
-      iso,
-      weekday: i === 0 ? 'Today' : weekday,
-      dayNum: String(d.getDate()),
-      monthShort,
-      fullLabel,
-      isToday: i === 0,
-    });
-  }
-  return days;
-}
 
 export function formatINR(amount: number): string {
   return `₹${Math.round(amount).toLocaleString('en-IN')}`;
